@@ -62,6 +62,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.479736, 4.7683716e-07, -9
 id = 2
 prev_pathnode_id = 1
 links = PackedInt32Array(3)
+"Pathnode Disabled" = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5332174, 0, -3.6125903)
 
 [node name="MainLayer_pathnode_3" type="FlowAIPathnode" parent="map/FlowAIManager/MainLayer" unique_id=1318852488]

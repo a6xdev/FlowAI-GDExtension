@@ -154,9 +154,7 @@ namespace FlowAI {
 	}
 	
 	void FlowAIPathnode::update_debug() {
-		if (pathnode_name_preview) {
-			pathnode_name_preview->set_text(get_name());
-		}
+		String _pathnode_name = get_name();
 
 		if (pathnode_mesh_preview) {
 			Ref<Mesh> mesh = pathnode_mesh_preview->get_mesh();
@@ -165,9 +163,17 @@ namespace FlowAI {
 			if (mat.is_null()) return;
 
 			// If pathnode is disabled, set a red color
-			if (is_disabled()) { mat->set_albedo(Color(1.0f, 0.0f, 0.0f)); }
+			if (is_disabled()) { 
+				mat->set_albedo(Color(0.5f, 0.2f, 0.2f));
+				_pathnode_name = _pathnode_name + " (disabled)";
+			}
+			else {
+				mat->set_albedo(get_layer_onwer()->get_layer_color());
+			}
+		}
 
-			mat->set_albedo(get_layer_onwer()->get_layer_color());
+		if (pathnode_name_preview) {
+			pathnode_name_preview->set_text(_pathnode_name);
 		}
 	}
 }

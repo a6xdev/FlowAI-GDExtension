@@ -45,8 +45,7 @@ namespace FlowAI {
         if (selected_nodes.size() == 2) {
             FlowAIPathnode* node_A = Object::cast_to<FlowAIPathnode>(selected_nodes[0]);
             FlowAIPathnode* node_B = Object::cast_to<FlowAIPathnode>(selected_nodes[1]);
-
-            if (node_A && node_B) {
+            if ((node_A && node_B) && (node_A->get_layer_onwer() == node_B->get_layer_onwer())) {
                 _parser_two_pathnodes(node_A, node_B);
             }
         }
@@ -232,7 +231,6 @@ namespace FlowAI {
             }
         }
     }
-
 
     void FlowAIEditorInspector::snap_to_ground() {
         if (FlowAIPathnode* pathnode = Object::cast_to<FlowAIPathnode>(target_node)) {
