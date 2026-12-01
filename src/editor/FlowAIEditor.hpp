@@ -35,7 +35,6 @@ namespace FlowAI {
 		void _parse_pathnode(Object* target_node);
 		void _parse_agent_3d(Object* target_node);
 
-		void bake();
 		void connect_pathnodes();
 		void disconnect_pathnodes();
 		void create_pathnode();

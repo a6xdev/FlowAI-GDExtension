@@ -42,20 +42,6 @@ namespace FlowAI {
 		}
 	};
 
-	class FlowAIBakeData : public Resource {
-		GDCLASS(FlowAIBakeData, Resource)
-	public:
-		FlowAIBakeData();
-		~FlowAIBakeData();
-
-		void set_sectors_payload(const Dictionary& p_payload) { sectors_payload = p_payload; }
-		Dictionary get_sectors_payload() const { return sectors_payload; }
-	private:
-		Dictionary sectors_payload;
-	protected:
-		static void _bind_methods();
-	};
-
 	//void HelloWorld(std::string _text = "print") { return; }
 
 	static bool is_debug_build() { return OS::get_singleton()->is_debug_build(); }

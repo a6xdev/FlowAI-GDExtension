@@ -21,7 +21,6 @@ void initialize_flow_ai_module(ModuleInitializationLevel p_level) {
         GDREGISTER_CLASS(FlowAI::FlowAILayer);
         GDREGISTER_CLASS(FlowAI::FlowAIPathnode);
         GDREGISTER_CLASS(FlowAI::FlowAIAgent3D);
-        GDREGISTER_CLASS(FlowAI::FlowAIBakeData);
     }
 
 

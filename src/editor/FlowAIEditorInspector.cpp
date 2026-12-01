@@ -12,7 +12,6 @@ namespace FlowAI {
     FlowAIPathnode* pathnode_selected_02 = nullptr;
 
     void FlowAIEditorInspector::_bind_methods() {
-        ClassDB::bind_method(D_METHOD("bake"), &FlowAIEditorInspector::bake);
         ClassDB::bind_method(D_METHOD("connect_pathnodes"), &FlowAIEditorInspector::connect_pathnodes);
         ClassDB::bind_method(D_METHOD("disconnect_pathnodes"), &FlowAIEditorInspector::disconnect_pathnodes);
         ClassDB::bind_method(D_METHOD("create_pathnode"), &FlowAIEditorInspector::create_pathnode);
@@ -96,29 +95,46 @@ namespace FlowAI {
     void FlowAIEditorInspector::_parse_manager(Object* target_node) {
         FlowAIManager* target_manager = Object::cast_to<FlowAIManager>(target_node);
         if (!target_manager) return;
-
-        Button* btn_bake = memnew(Button);
-        btn_bake->set_text("Bake");
-        btn_bake->connect("pressed", Callable(this, "bake"));
-
-        add_custom_control(btn_bake);
     }
 
     // ----------------------- //
     //      FlowAILayer
     // ----------------------- //
     void FlowAIEditorInspector::_parse_layer(Object* target_node) {
+        FlowAILayer* layer_node = Object::cast_to<FlowAILayer>(target_node);
+        if (!layer_node) return;
+
+        std::vector<FlowAIPathnode*> pathnodes_list = layer_node->get_pathnode_list();
+
         Button* btn_add_new_pathnode = memnew(Button);
         Button* btn_snap_all_pathnodes_to_ground = memnew(Button);
+        Label* lbl_links_title = memnew(Label);
+        VBoxContainer* lbl_links_vbox_container = memnew(VBoxContainer);
 
         btn_add_new_pathnode->set_text("Add New Pathnode");
         btn_snap_all_pathnodes_to_ground->set_text("Snap All Pathnodes to Ground");
+
+
+        lbl_links_title->set_text("Pathnodes: [Array] - " + String::num_int64(pathnodes_list.size()));
+
+        // Show all nodes linked to the selected pathnode
+        for (auto pathnode : pathnodes_list) {
+            if (pathnode) {
+                Label* lbl_link = memnew(Label);
+                String item_text = String(" ->  ") + String(pathnode->get_name());
+                lbl_link->set_text(item_text);
+                lbl_links_vbox_container->add_child(lbl_link);
+            }
+        }
 
         btn_add_new_pathnode->connect("pressed", Callable(this, "create_pathnode"));
         btn_snap_all_pathnodes_to_ground->connect("pressed", Callable(this, "snap_all_pathnodes_to_ground"));
 
         add_custom_control(btn_add_new_pathnode);
         add_custom_control(btn_snap_all_pathnodes_to_ground);
+        add_custom_control(lbl_links_title);
+        add_custom_control(lbl_links_vbox_container);
+
     }
 
     // ----------------------- //
@@ -135,28 +151,26 @@ namespace FlowAI {
         if (!layer) return;
 
         String prev_node_id_text = (target_pathnode->get_prev_node_id() == -1) ? "Nill" : String::num_int64(target_pathnode->get_prev_node_id());
-        PackedInt32Array pathnode_links_id = target_pathnode->get_links();
+        PackedInt32Array pathnode_links_id = target_pathnode->get_links_id();
         std::vector<FlowAIPathnode*> pathnodes_list = layer->get_pathnode_list();
 
-        Label* lbl_id = memnew(Label);
-        Label* lbl_prev_node_id = memnew(Label);
-        Label* lbl_section_id = memnew(Label);
-        Label* lbl_section_coord = memnew(Label);
-        Label* lbl_links_title = memnew(Label);
-        VBoxContainer* lbl_links_vbox_container = memnew(VBoxContainer);
         Button* btn_add = memnew(Button);
         Button* btn_snap = memnew(Button);
 
-        lbl_id->set_text("Pathnode ID: " + String::num_int64(target_pathnode->get_id()));
-        lbl_prev_node_id->set_text("Previous Pathnode ID: " + prev_node_id_text);
-        lbl_section_id->set_text("Section ID: " + String::num_int64(target_pathnode->get_sector_id()));
-        lbl_section_coord->set_text("Section Coord: " + target_pathnode->get_sector_coord());
-        lbl_links_title->set_text("Links: [Array] - " + String::num_int64(target_pathnode->get_links().size()));
+        Label* lbl_id = memnew(Label);
+        Label* lbl_prev_node_id = memnew(Label);
+        Label* lbl_links_title = memnew(Label);
+        VBoxContainer* lbl_links_vbox_container = memnew(VBoxContainer);
+
         btn_add->set_text("Add Next Pathnode");
         btn_snap->set_text("Snap to Ground");
 
+        lbl_id->set_text("Pathnode ID: " + String::num_int64(target_pathnode->get_id()));
+        lbl_prev_node_id->set_text("Previous Pathnode ID: " + prev_node_id_text);
+        lbl_links_title->set_text("Links: [Array] - " + String::num_int64(target_pathnode->get_links_id().size()));
+
         // Show all nodes linked to the selected pathnode
-        for (auto link_id : target_pathnode->get_links()) {
+        for (auto link_id : target_pathnode->get_links_id()) {
             FlowAIPathnode* link_pathnode_ref = pathnodes_list[link_id - 1]; // An array always start in index 0. HA!
             if (link_pathnode_ref) {
                 Label* lbl_link = memnew(Label);
@@ -171,10 +185,8 @@ namespace FlowAI {
 
         add_custom_control(lbl_id);
         add_custom_control(lbl_prev_node_id);
-        add_custom_control(lbl_section_id);
-        add_custom_control(lbl_section_coord);
         add_custom_control(lbl_links_title);
-        if (!target_pathnode->get_links().is_empty()) add_custom_control(lbl_links_vbox_container);
+        if (!target_pathnode->get_links_id().is_empty()) add_custom_control(lbl_links_vbox_container);
         add_custom_control(btn_add);
         add_custom_control(btn_snap);
     }
@@ -187,11 +199,6 @@ namespace FlowAI {
     /// ------------------------------------------
     /// SIGNALS
     /// ------------------------------------------
-    void FlowAIEditorInspector::bake() {
-        if (FlowAIManager* manager = Object::cast_to<FlowAIManager>(target_node)) {
-            manager->bake_sections();
-        }
-    }
 
     void FlowAIEditorInspector::connect_pathnodes() {
         if (pathnode_selected_01 && pathnode_selected_02) {

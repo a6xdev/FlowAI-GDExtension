@@ -47,7 +47,7 @@ namespace FlowAI {
 			if (it != m_layer_pathnodes_database.end()) {
 				FlowAIPathnode* prev_pathnode = Object::cast_to<FlowAIPathnode>(it->second);
 				if (prev_pathnode) {
-					PackedInt32Array prev_node_links_arr = prev_pathnode->get_links();
+					PackedInt32Array prev_node_links_arr = prev_pathnode->get_links_id();
 					new_pathnode->set_prev_node_id(prev_pathnode->get_id());
 					new_pathnode->set_position(prev_pathnode->get_position());
 					prev_node_links_arr.append(unique_id);
@@ -64,6 +64,13 @@ namespace FlowAI {
 		}
 
 		UtilityFunctions::print("[FlowAI] Added new pathnode: ", unique_name);
+	}
+
+	void FlowAILayer::set_layer_color(Color _color) { 
+		m_layerColor = _color; 
+		for (auto& Node : get_pathnode_list()) {
+			Node->update_debug();
+		}
 	}
 
 	FlowAIPathnode* FlowAILayer::get_pathnode(uint32_t _id) {

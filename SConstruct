@@ -29,7 +29,6 @@ sources = [
     "src/nodes/FlowAIAgent3D.cpp",
     "src/editor/FlowAIEditor.cpp",
     "src/editor/FlowAIEditorInspector.cpp",
-    "src/resources/FlowAIBakeData.cpp",
 ]
 
 lib_filename = "{}flow_ai{}{}".format(env.subst('$SHLIBPREFIX'), env["suffix"], env.subst('$SHLIBSUFFIX'))

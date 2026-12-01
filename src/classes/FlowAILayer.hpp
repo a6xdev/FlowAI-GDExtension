@@ -14,7 +14,7 @@ namespace FlowAI {
 
 		void create_pathnode(int32_t _prevPathnodeID = -1);
 
-		void set_layer_color(Color _color) { m_layerColor = _color; }
+		void set_layer_color(Color _color);
 
 		FlowAIPathnode* get_pathnode(uint32_t _id);
 		std::vector<FlowAIPathnode*> get_pathnode_list();

@@ -28,7 +28,8 @@ namespace FlowAI {
 
 		ClassDB::bind_method(D_METHOD("get_id"), &FlowAIPathnode::get_id);
 		ClassDB::bind_method(D_METHOD("get_prev_node_id"), &FlowAIPathnode::get_prev_node_id);
-		ClassDB::bind_method(D_METHOD("get_links"), &FlowAIPathnode::get_links);
+		ClassDB::bind_method(D_METHOD("get_links_id"), &FlowAIPathnode::get_links_id);
+		ClassDB::bind_method(D_METHOD("get_links_name"), &FlowAIPathnode::get_links_name);
 		ClassDB::bind_method(D_METHOD("get_sector_id"), &FlowAIPathnode::get_sector_id);
 		ClassDB::bind_method(D_METHOD("get_sector_coord"), &FlowAIPathnode::get_sector_coord);
 		ClassDB::bind_method(D_METHOD("is_disabled"), &FlowAIPathnode::is_disabled);
@@ -38,7 +39,7 @@ namespace FlowAI {
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::INT, "id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_id", "get_id");
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::INT, "prev_pathnode_id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_prev_node_id", "get_prev_node_id");
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::INT, "sector_id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_sector_id", "get_sector_id");
-		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::PACKED_INT32_ARRAY, "links", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_links", "get_links");
+		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::PACKED_INT32_ARRAY, "links", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_links", "get_links_id");
 
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::BOOL, "Pathnode Disabled"), "set_disabled", "is_disabled");
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::BOOL, "Bi-Directional"), "set_bidirectional", "is_bidirectional");
@@ -54,10 +55,9 @@ namespace FlowAI {
 			case NOTIFICATION_ENTER_TREE: {
 				set_process(true);
 
-				///////////////////////////
-				// PATHNODE MESH PREVIEW //
-				///////////////////////////
+				// PATHNODE MESH PREVIEW
 				pathnode_mesh_preview = memnew(MeshInstance3D);
+				pathnode_name_preview = memnew(Label3D);
 
 				Ref<BoxMesh> box_mesh;
 				box_mesh.instantiate();
@@ -72,21 +72,18 @@ namespace FlowAI {
 				box_mesh->set_material(material);
 				pathnode_mesh_preview->set_mesh(box_mesh);
 
-				add_child(pathnode_mesh_preview);
 
-				///////////////////////////
-				// PATHNODE NAME PREVIEW //
-				///////////////////////////
-
-				// The text is defined on set_pathnode_name()
-				pathnode_name_preview = memnew(Label3D);
+				// PATHNODE NAME PREVIEW
 				pathnode_name_preview->set_billboard_mode(BaseMaterial3D::BILLBOARD_FIXED_Y);
+
+				add_child(pathnode_mesh_preview);
 				add_child(pathnode_name_preview);
+
 				Vector3 my_pos = get_global_position();
 				my_pos.y += 1.0;
 				pathnode_name_preview->set_global_position(my_pos);
-				set_pathnode_name(get_name());
 
+				update_debug();
 				break;
 			}
 
@@ -103,7 +100,7 @@ namespace FlowAI {
 	// CALLS
 	void FlowAIPathnode::create_next_pathnode() {
 		if (get_layer_onwer()) {
-			get_layer_onwer()->create_pathnode(id);
+			get_layer_onwer()->create_pathnode(get_id());
 		}
 	}
 
@@ -122,7 +119,7 @@ namespace FlowAI {
 		}
 	}
 
-	void FlowAIPathnode::set_pathnode_debug(bool _bool) {
+	void FlowAIPathnode::set_pathnode_debug(bool _value) {
 		// hide previews if is release build
 		if (!is_debug_build()) {
 			pathnode_mesh_preview->hide();
@@ -130,29 +127,47 @@ namespace FlowAI {
 			return;
 		}
 
-		switch (_bool) {
-			case true:
-				pathnode_mesh_preview->show();
-				pathnode_name_preview->show();
-				break;
-			case false:
-				pathnode_mesh_preview->hide();
-				pathnode_name_preview->hide();
-				break;
-		}
+		if (pathnode_mesh_preview) pathnode_mesh_preview->set_visible(_value);
+		if (pathnode_name_preview) pathnode_name_preview->set_visible(_value);
 	}
 
-	void FlowAIPathnode::_update_mesh_preview_colors() {
-		if (pathnode_mesh_preview == nullptr) return;
+	PackedStringArray FlowAIPathnode::get_links_name() const {
+		PackedStringArray _arr;
 
-		Ref<Mesh> mesh = pathnode_mesh_preview->get_mesh();
-		if (mesh.is_null()) return;
-		Ref<StandardMaterial3D> mat = mesh->surface_get_material(0);
-		if (mat.is_null()) return;
+		FlowAILayer* layer = get_layer_onwer();
+		if (!Object::cast_to<FlowAILayer>(get_parent())) {
+			UtilityFunctions::print("[FlowAI::FlowAIPathnode::get_links_name] Parent isn't a FlowAILayer");
+			return _arr; 
+		}
 
-		// If pathnode is disabled, set a red color
-		if (is_disabled()) { mat->set_albedo(Color(1.0f, 0.0f, 0.0f)); }
+		std::vector<FlowAIPathnode*> _pathnode_list = layer->get_pathnode_list();
+		for (uint32_t n_id : get_links_id()) {
+			for (FlowAIPathnode* candidate : _pathnode_list) {
+				if (candidate && candidate->get_id() == n_id) {
+					_arr.append(candidate->get_name());
+					break;
+				}
+			}
+		}
 
-		mat->set_albedo(get_layer_onwer()->get_layer_color());
+		return _arr;
+	}
+	
+	void FlowAIPathnode::update_debug() {
+		if (pathnode_name_preview) {
+			pathnode_name_preview->set_text(get_name());
+		}
+
+		if (pathnode_mesh_preview) {
+			Ref<Mesh> mesh = pathnode_mesh_preview->get_mesh();
+			if (mesh.is_null()) return;
+			Ref<StandardMaterial3D> mat = mesh->surface_get_material(0);
+			if (mat.is_null()) return;
+
+			// If pathnode is disabled, set a red color
+			if (is_disabled()) { mat->set_albedo(Color(1.0f, 0.0f, 0.0f)); }
+
+			mat->set_albedo(get_layer_onwer()->get_layer_color());
+		}
 	}
 }

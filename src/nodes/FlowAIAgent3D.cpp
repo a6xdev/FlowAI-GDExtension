@@ -270,7 +270,7 @@ namespace FlowAI {
 				FlowAIPathnode* pathnode_ref = origin_it->second;
 				bool layer_compatible = (pathnode_ref->get_layer_onwer()->get_name() == _layer_name);
 				if (pathnode_ref && layer_compatible) {
-					for (auto link_id : pathnode_ref->get_links()) {
+					for (uint32_t link_id : pathnode_ref->get_links_id()) {
 						if (!astar_micro->has_point(link_id)) continue;
 						if (!astar_micro->are_points_connected(pathnode_id, link_id, pathnode_ref->is_bidirectional())) {
 							astar_micro->connect_points(pathnode_id, link_id, pathnode_ref->is_bidirectional());
