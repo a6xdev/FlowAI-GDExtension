@@ -7,7 +7,8 @@ namespace FlowAI {
 	enum FlowAIPathResult {
 		PATH_FOUND = 0,
 		PATH_NOT_FOUND = 1,
-		PATH_LAYER_BLOCKED = 2,
+		MANAGER_NOT_FOUND = 2,
+		LAYER_NOT_FOUND = 3,
 	};
 
 	// ----------------------------------------- //

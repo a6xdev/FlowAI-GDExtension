@@ -118,7 +118,7 @@ namespace FlowAI {
 
         // Show all nodes linked to the selected pathnode
         for (auto pathnode : pathnodes_list) {
-            if (pathnode) {
+            if (UtilityFunctions::is_instance_id_valid(pathnode->get_instance_id())) {
                 Label* lbl_link = memnew(Label);
                 String item_text = String(" ->  ") + String(pathnode->get_name());
                 lbl_link->set_text(item_text);
@@ -143,15 +143,12 @@ namespace FlowAI {
         FlowAIPathnode* target_pathnode = Object::cast_to<FlowAIPathnode>(target_node);
         if (!target_pathnode) return;
 
-        // Get the pathnode manager
-        //FlowAIManager* manager = FlowAIManager::get_singleton();
         FlowAILayer* layer = target_pathnode->get_layer_onwer();
-
         if (!layer) return;
 
         String prev_node_id_text = (target_pathnode->get_prev_node_id() == -1) ? "Nill" : String::num_int64(target_pathnode->get_prev_node_id());
-        PackedInt32Array pathnode_links_id = target_pathnode->get_links_id();
-        std::vector<FlowAIPathnode*> pathnodes_list = layer->get_pathnode_list();
+        PackedInt32Array pathnode_links_id = target_pathnode->get_links_id(true);
+        HashMap<uint32_t, FlowAIPathnode*> pathnode_list = FlowAIManager::get_singleton()->get_pathnode_ids_map();
 
         Button* btn_add = memnew(Button);
         Button* btn_snap = memnew(Button);
@@ -166,12 +163,13 @@ namespace FlowAI {
 
         lbl_id->set_text("Pathnode ID: " + String::num_int64(target_pathnode->get_id()));
         lbl_prev_node_id->set_text("Previous Pathnode ID: " + prev_node_id_text);
-        lbl_links_title->set_text("Links: [Array] - " + String::num_int64(target_pathnode->get_links_id().size()));
+        lbl_links_title->set_text("Links: [Array] - " + String::num_int64(pathnode_links_id.size()));
 
         // Show all nodes linked to the selected pathnode
-        for (auto link_id : target_pathnode->get_links_id()) {
-            FlowAIPathnode* link_pathnode_ref = pathnodes_list[link_id - 1]; // An array always start in index 0. HA!
-            if (link_pathnode_ref) {
+        for (auto link_id : pathnode_links_id) {
+            FlowAIPathnode* link_pathnode_ref = pathnode_list[link_id];
+
+            if (UtilityFunctions::is_instance_id_valid(link_pathnode_ref->get_instance_id())) {
                 Label* lbl_link = memnew(Label);
                 String item_text = String("  >  [") + String::num_int64(link_id) + "]: " + String(link_pathnode_ref->get_name());
                 lbl_link->set_text(item_text);
@@ -224,8 +222,8 @@ namespace FlowAI {
     }
 
     void FlowAIEditorInspector::snap_all_pathnodes_to_ground() {
-        if (FlowAIManager* manager = Object::cast_to<FlowAIManager>(target_node)) {
-            std::vector<FlowAIPathnode*> all_pathnodes = manager->get_pathnode_list();
+        if (FlowAILayer* layer = Object::cast_to<FlowAILayer>(target_node)) {
+            std::vector<FlowAIPathnode*> all_pathnodes = layer->get_pathnode_list();
             for (auto child : all_pathnodes) {
                 child->snap_to_ground();
             }

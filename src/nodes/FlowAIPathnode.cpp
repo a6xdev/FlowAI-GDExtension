@@ -10,6 +10,8 @@
 #include <godot_cpp/classes/standard_material3d.hpp>
 #include <godot_cpp/classes/project_settings.hpp>
 
+#include <unordered_set>
+
 using namespace godot;
 
 namespace FlowAI {
@@ -30,6 +32,7 @@ namespace FlowAI {
 		ClassDB::bind_method(D_METHOD("get_prev_node_id"), &FlowAIPathnode::get_prev_node_id);
 		ClassDB::bind_method(D_METHOD("get_links_id"), &FlowAIPathnode::get_links_id);
 		ClassDB::bind_method(D_METHOD("get_links_name"), &FlowAIPathnode::get_links_name);
+		ClassDB::bind_method(D_METHOD("get_links"), &FlowAIPathnode::get_links);
 		ClassDB::bind_method(D_METHOD("get_sector_id"), &FlowAIPathnode::get_sector_id);
 		ClassDB::bind_method(D_METHOD("get_sector_coord"), &FlowAIPathnode::get_sector_coord);
 		ClassDB::bind_method(D_METHOD("is_disabled"), &FlowAIPathnode::is_disabled);
@@ -39,7 +42,7 @@ namespace FlowAI {
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::INT, "id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_id", "get_id");
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::INT, "prev_pathnode_id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_prev_node_id", "get_prev_node_id");
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::INT, "sector_id", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_sector_id", "get_sector_id");
-		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::PACKED_INT32_ARRAY, "links", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_links", "get_links_id");
+		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::PACKED_INT32_ARRAY, "links", PROPERTY_HINT_NONE, "", PROPERTY_USAGE_STORAGE), "set_links", "get_links");
 
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::BOOL, "Pathnode Disabled"), "set_disabled", "is_disabled");
 		ClassDB::add_property("FlowAIPathnode", PropertyInfo(Variant::BOOL, "Bi-Directional"), "set_bidirectional", "is_bidirectional");
@@ -87,10 +90,16 @@ namespace FlowAI {
 				break;
 			}
 
-			case NOTIFICATION_EXIT_TREE:
+			case NOTIFICATION_EXIT_TREE: {
+				for (auto& link_id : get_links_id()) {
+					FlowAIPathnode* pathnode_link_ref = get_layer_onwer()->get_pathnode(link_id);
+					pathnode_link_ref->set_prev_node_id(-1);
+				}
+
 				pathnode_mesh_preview->queue_free();
 				pathnode_name_preview->queue_free();
 				break;
+			}
 
 			case NOTIFICATION_PROCESS:
 				break;
@@ -131,7 +140,7 @@ namespace FlowAI {
 		if (pathnode_name_preview) pathnode_name_preview->set_visible(_value);
 	}
 
-	PackedStringArray FlowAIPathnode::get_links_name() const {
+	PackedStringArray FlowAIPathnode::get_links_name() {
 		PackedStringArray _arr;
 
 		FlowAILayer* layer = get_layer_onwer();
@@ -152,6 +161,41 @@ namespace FlowAI {
 
 		return _arr;
 	}
+
+	PackedInt32Array FlowAIPathnode::get_links_id(bool _sanitize_links) {
+		// Sanitize links is used on editor to avoid a pathnode have a link that doenst exists more.
+		if (!_sanitize_links) {
+			return m_links;
+		}
+
+		std::vector<FlowAIPathnode*> pathnodes_list = get_layer_onwer()->get_pathnode_list();
+		std::unordered_set<uint32_t> valid_ids;
+
+		valid_ids.reserve(pathnodes_list.size());
+
+		for (FlowAIPathnode* pathnode : pathnodes_list) {
+			if (pathnode) {
+				valid_ids.insert(pathnode->get_id());
+			}
+		}
+
+		// Prev pathnode ID
+		int32_t prev_id = get_prev_node_id();
+		if (prev_id != -1 && valid_ids.count(static_cast<uint32_t>(prev_id)) == 0) {
+			set_prev_node_id(-1);
+		}
+
+		// Pathnode Links
+		PackedInt32Array valid_links;
+		for (auto& link_id : m_links) {
+			if (link_id >= 0 && valid_ids.count(static_cast<uint32_t>(link_id)) > 0) {
+				valid_links.append(link_id);
+			}
+		}
+		set_links(valid_links);
+
+		return valid_links;
+	};
 	
 	void FlowAIPathnode::update_debug() {
 		String _pathnode_name = get_name();

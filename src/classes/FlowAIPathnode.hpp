@@ -38,8 +38,9 @@ namespace FlowAI {
 		int32_t get_id() const { return m_id; };
 		FlowAILayer* get_layer_onwer() const { return Object::cast_to<FlowAILayer>(get_parent()); }
 		int32_t get_prev_node_id() const { return m_prev_pathnode_id; };
-		PackedStringArray get_links_name() const;
-		PackedInt32Array get_links_id() const { return m_links; };
+		PackedStringArray get_links_name();
+		PackedInt32Array get_links_id(bool _sanitize_links = false);
+		PackedInt32Array get_links() const { return m_links; };
 		unsigned int get_sector_id() const { return m_sector_id; }
 		Vector2i get_sector_coord() const { return m_sector_coord; };
 	protected:

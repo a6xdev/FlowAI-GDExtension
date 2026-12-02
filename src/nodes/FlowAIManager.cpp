@@ -144,11 +144,13 @@ namespace FlowAI {
 
 	void FlowAIManager::connect_pathnodes(FlowAIPathnode* _fromNode, FlowAIPathnode* _toNode) {
 		if (_fromNode && _toNode) {
-			PackedInt32Array link_data = _toNode->get_links_id();
+			PackedInt32Array link_data = _fromNode->get_links_id();
+			UtilityFunctions::print("Before: ", link_data);
 			if (!link_data.has(_toNode->get_id())) {
 				link_data.push_back(_toNode->get_id());
 				_fromNode->set_links(link_data);
 				UtilityFunctions::print("[FlowAI] Pathnodes '", _fromNode->get_name(), "' and '", _toNode->get_name(), " were connected!");
+				UtilityFunctions::print("After: ", link_data);
 			}
 		}
 	}
@@ -207,29 +209,6 @@ namespace FlowAI {
 		UtilityFunctions::print("[FlowAI] Macro Graph generated and neighbors connected.");
 	}
 
-	void FlowAIManager::_sanitize_all_links() {
-		std::vector<FlowAILayer*> layer_list = get_layers_list();
-
-		std::unordered_set<uint32_t> valid_ids;
-		for (auto layer : layer_list) {
-			for (auto pathnode : layer->get_pathnode_list()) {
-				valid_ids.insert(pathnode->get_id());
-			}
-		}
-
-		for (auto layer : layer_list) {
-			PackedInt32Array  valid_links;
-			for (auto pathnode : layer->get_pathnode_list()) {
-				for (auto link_id : pathnode->get_links_id()) {
-					if (valid_ids.count(link_id) > 0) {
-						valid_links.append(link_id);
-					}
-				}
-				pathnode->set_links(valid_links);
-			}
-		}
-	}
-
 	void FlowAIManager::set_draw_debug(bool _value) { 
 		m_draw_debug = _value; 
 		if (pathnode_connections_preview) pathnode_connections_preview->set_visible(_value);
@@ -274,6 +253,30 @@ namespace FlowAI {
 			}
 		}
 		return _pathnodes;
+	}
+
+	HashMap<uint32_t, FlowAIPathnode*> FlowAIManager::get_pathnode_ids_map() {
+		HashMap<uint32_t, FlowAIPathnode*> map;
+		const std::vector<FlowAIPathnode*> pathnodes = get_pathnode_list();
+
+		map.reserve(pathnodes.size());
+		for (FlowAIPathnode* node : pathnodes) {
+			if (node) map[node->get_id()] = node;
+		}
+
+		return map;
+	}
+
+	HashMap<String, FlowAIPathnode*> FlowAIManager::get_pathnode_names_map() {
+		HashMap<String, FlowAIPathnode*> map;
+		const std::vector<FlowAIPathnode*> pathnodes = get_pathnode_list();
+
+		map.reserve(pathnodes.size());
+		for (FlowAIPathnode* node : pathnodes) {
+			if (node) map[node->get_name()] = node;
+		}
+
+		return map;
 	}
 
 	FlowAILayer* FlowAIManager::get_layer_by_name(const StringName& _layer_name) {
@@ -409,13 +412,8 @@ namespace FlowAI {
 		if (imm_pathnode_connections_mesh.is_null()) return;
 		imm_pathnode_connections_mesh->clear_surfaces();
 
-		HashMap<StringName, FlowAIPathnode*> pathnodes_map;
 		const std::vector<FlowAIPathnode*> pathnodes = get_pathnode_list();
-
-		pathnodes_map.reserve(pathnodes.size());
-		for (FlowAIPathnode* node : pathnodes) {
-			if (node) pathnodes_map[node->get_name()] = node;
-		}
+		HashMap<String, FlowAIPathnode*> pathnode_map = get_pathnode_names_map();
 
 		const Vector3 lift(0.0f, 0.25f, 0.0f); // avoids z-fighting with the ground
 
@@ -429,8 +427,9 @@ namespace FlowAI {
 			const bool two_way = origin->is_bidirectional();
 
 			for (auto link_id : origin->get_links_name()) {
-				auto target_it = pathnodes_map.find((String)link_id);
-				if (target_it == pathnodes_map.end()) continue;
+				auto target_it = pathnode_map.find((String)link_id);
+				if (target_it == pathnode_map.end()) continue;
+
 				FlowAIPathnode* target = target_it->value;
 
 				points.push_back(origin->get_global_position() + lift);

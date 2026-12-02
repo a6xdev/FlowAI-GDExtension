@@ -34,6 +34,8 @@ namespace FlowAI {
 		std::unordered_map<unsigned int, FlowAISector> get_sectors_list();
 		std::vector<FlowAILayer*> get_layers_list();
 		std::vector<FlowAIPathnode*> get_pathnode_list();
+		HashMap<uint32_t, FlowAIPathnode*> get_pathnode_ids_map();
+		HashMap<String, FlowAIPathnode*> get_pathnode_names_map();
 
 		FlowAILayer* get_layer_by_name(const StringName& _layer_name);
 		FlowAISector* get_sector_by_id(uint32_t _id) const;
@@ -60,7 +62,6 @@ namespace FlowAI {
 		Ref<ImmediateMesh> imm_pathnode_connections_mesh;
 
 		void _setup_macro_astar(); // Setup micro (sections) and macro (pathnode) AStar3D.
-		void _sanitize_all_links();
 		void _draw_section_debug(float _height);
 		void _draw_pathnode_links();
 

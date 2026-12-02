@@ -14,7 +14,8 @@ namespace FlowAI {
 	void FlowAIAgent3D::_bind_methods() {
 		BIND_ENUM_CONSTANT(PATH_FOUND);
 		BIND_ENUM_CONSTANT(PATH_NOT_FOUND);
-		BIND_ENUM_CONSTANT(PATH_LAYER_BLOCKED);
+		BIND_ENUM_CONSTANT(MANAGER_NOT_FOUND);
+		BIND_ENUM_CONSTANT(LAYER_NOT_FOUND);
 
 		ClassDB::bind_method(D_METHOD("is_path_complete"), &FlowAIAgent3D::is_path_complete);
 
@@ -87,13 +88,17 @@ namespace FlowAI {
 	FlowAIPathResult FlowAIAgent3D::set_random_path() {
 		if (!FlowAIManager::get_singleton()) {
 			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] Add a FlowAIManager in your scene!");
-			return PATH_NOT_FOUND;
+			return MANAGER_NOT_FOUND;
 		}
 
 		FlowAILayer* layer_ref = FlowAIManager::get_singleton()->get_layer_by_name(get_layer_name());
-		std::vector<FlowAIPathnode*> pathnode_list = layer_ref->get_pathnode_list();
 
-		//std::vector<FlowAIPathnode*> pathnode_list = FlowAIManager::get_singleton()->get_pathnode_list();
+		if (layer_ref == nullptr) {
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] The layer '", get_layer_name(), "' doesn't exist. Please define a correct one!");
+			return LAYER_NOT_FOUND;
+		}
+
+		std::vector<FlowAIPathnode*> pathnode_list = layer_ref->get_pathnode_list();
 
 		int random_pathnode_index = UtilityFunctions::randi_range(0, (int)layer_ref->get_pathnode_list().size() - 1);
 		FlowAIPathnode* random_pathnode = pathnode_list[random_pathnode_index];
@@ -169,7 +174,6 @@ namespace FlowAI {
 			}
 
 			// Check if start_sector and end_sector ain't the same sector.
-
 			if (start_sector->get_id() != end_sector->get_id()) {
 				current_sectors_path = astar_macro->get_point_path(start_sector->get_id(), end_sector->get_id());
 
