@@ -12,6 +12,7 @@ windows.release.x86_64 = "res://addons/FlowAI/bin/flow_ai.windows.template_relea
 # macos.debug.x86_64 = "res://addons/FlowAI/bin/libflow_ai.macos.template_debug.x86_64.framework"
 
 [icons]
+FlowAILayer = "assets/icons/layer_icon.svg"
 FlowAIManager = "assets/icons/manager_icon.svg"
 FlowAIAgent3D = "assets/icons/agent_icon.svg"
 FlowAIPathnode = "assets/icons/pathnode_icon.svg"
