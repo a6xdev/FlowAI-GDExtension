@@ -37,47 +37,41 @@ namespace FlowAI {
 	}
 
 	void FlowAIManager::_notification(int p_what) {
-		if (Engine::get_singleton()->is_editor_hint()) {
-		}
-
 		switch (p_what) {
-
-		// ENTER TREE
-		case NOTIFICATION_ENTER_TREE:
-			set_process(true);
+			// ENTER TREE
+			case NOTIFICATION_ENTER_TREE:
+				set_process(true);
 			
-			// Section Grid Preview
-			if (grid_preview == NULL) {
+				// Section Grid Preview
 				grid_preview = memnew(MeshInstance3D);
 				imm_grid_mesh.instantiate();
 				grid_preview->set_mesh(imm_grid_mesh);
 				add_child(grid_preview);
-			}
 
-			// Pathnode Connections Preview
-			if (pathnode_connections_preview == NULL) {
+				// Pathnode Connections Preview
 				pathnode_connections_preview = memnew(MeshInstance3D);
 				imm_pathnode_connections_mesh.instantiate();
 				pathnode_connections_preview->set_mesh(imm_pathnode_connections_mesh);
 				add_child(pathnode_connections_preview);
-			}
 
-			if (!Engine::get_singleton()->is_editor_hint()) { // RUNTIME
-				bake_sections();
-				_setup_macro_astar();
-			}
-			break;
+				if (!Engine::get_singleton()->is_editor_hint()) { // RUNTIME
+					bake_sections();
+					_setup_macro_astar();
+				}
+				break;
 
-		// PROCESS
-		case NOTIFICATION_PROCESS:
-			// Debug only in Editor Mode
-			if (get_draw_debug()) {
-				_draw_section_debug(0.5f);
-				_draw_pathnode_links();
-			}
-			break;
-		case NOTIFICATION_EXIT_TREE:
-			break;
+			// PROCESS
+			case NOTIFICATION_PROCESS:
+				// Debug only in Editor Mode
+				if (get_draw_debug()) {
+					_draw_section_debug(0.5f);
+					_draw_pathnode_links();
+				}
+				break;
+			case NOTIFICATION_EXIT_TREE:
+				if (grid_preview) grid_preview->queue_free();
+				if (pathnode_connections_preview) pathnode_connections_preview->queue_free();
+				break;
 		}
 	}
 
@@ -140,6 +134,25 @@ namespace FlowAI {
 		}
 
 		UtilityFunctions::print("[FlowAI] Bake complete! Nodes baked: ", nodes_baked, " | Out of bounds: ", nodes_out_of_bounds, " | Layers: ", (int)g_layers_database.size());
+	}
+
+	void FlowAIManager::create_layer() {
+		FlowAILayer* new_layer = memnew(FlowAILayer);
+		Node* scene_root = get_tree() ? get_tree()->get_edited_scene_root() : nullptr;
+
+		new_layer->set_name("FlowAILayer");
+
+		add_child(new_layer);
+		if (scene_root) new_layer->set_owner(scene_root);
+		else new_layer->set_owner(this);
+
+		if (Engine::get_singleton()->is_editor_hint()) {
+			if (EditorInterface* editor = EditorInterface::get_singleton()) {
+				editor->edit_node(new_layer);
+			}
+		}
+
+		UtilityFunctions::print("[FlowAI] Added new layer");
 	}
 
 	void FlowAIManager::connect_pathnodes(FlowAIPathnode* _fromNode, FlowAIPathnode* _toNode) {

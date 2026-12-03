@@ -37,6 +37,7 @@ namespace FlowAI {
 
 		void connect_pathnodes();
 		void disconnect_pathnodes();
+		void create_layer();
 		void create_pathnode();
 		void create_next_pathnode();
 		void snap_all_pathnodes_to_ground();

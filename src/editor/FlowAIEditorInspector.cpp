@@ -14,6 +14,7 @@ namespace FlowAI {
     void FlowAIEditorInspector::_bind_methods() {
         ClassDB::bind_method(D_METHOD("connect_pathnodes"), &FlowAIEditorInspector::connect_pathnodes);
         ClassDB::bind_method(D_METHOD("disconnect_pathnodes"), &FlowAIEditorInspector::disconnect_pathnodes);
+        ClassDB::bind_method(D_METHOD("create_layer"), &FlowAIEditorInspector::create_layer);
         ClassDB::bind_method(D_METHOD("create_pathnode"), &FlowAIEditorInspector::create_pathnode);
         ClassDB::bind_method(D_METHOD("create_next_pathnode"), &FlowAIEditorInspector::create_next_pathnode);
         ClassDB::bind_method(D_METHOD("snap_all_pathnodes_to_ground"), &FlowAIEditorInspector::snap_all_pathnodes_to_ground);
@@ -94,6 +95,15 @@ namespace FlowAI {
     void FlowAIEditorInspector::_parse_manager(Object* target_node) {
         FlowAIManager* target_manager = Object::cast_to<FlowAIManager>(target_node);
         if (!target_manager) return;
+
+
+        Button* btn_add_layer = memnew(Button);
+
+        btn_add_layer->set_text("Add Layer");
+
+        btn_add_layer->connect("pressed", Callable(this, "create_layer"));
+
+        add_custom_control(btn_add_layer);
     }
 
     // ----------------------- //
@@ -206,6 +216,12 @@ namespace FlowAI {
     void FlowAIEditorInspector::disconnect_pathnodes() {
         if (pathnode_selected_01 && pathnode_selected_02) {
             FlowAIManager::get_singleton()->disconnect_pathnodes(pathnode_selected_01, pathnode_selected_02);
+        }
+    }
+
+    void FlowAIEditorInspector::create_layer() {
+        if (FlowAIManager* manager = Object::cast_to<FlowAIManager>(target_node)) {
+            manager->create_layer();
         }
     }
 

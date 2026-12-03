@@ -17,6 +17,7 @@ namespace FlowAI {
 		static FlowAIManager* get_singleton() { return singleton; }
 
 		void bake_sections();
+		void create_layer();
 		void connect_pathnodes(FlowAIPathnode* _fromNode, FlowAIPathnode* _toNode);
 		void disconnect_pathnodes(FlowAIPathnode* _fromNode, FlowAIPathnode* _toNode);
 

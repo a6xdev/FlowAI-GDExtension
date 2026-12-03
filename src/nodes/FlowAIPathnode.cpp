@@ -96,8 +96,8 @@ namespace FlowAI {
 					pathnode_link_ref->set_prev_node_id(-1);
 				}
 
-				pathnode_mesh_preview->queue_free();
-				pathnode_name_preview->queue_free();
+				if (pathnode_mesh_preview) pathnode_mesh_preview->queue_free();
+				if (pathnode_name_preview) pathnode_name_preview->queue_free();
 				break;
 			}
 
@@ -198,7 +198,14 @@ namespace FlowAI {
 	};
 	
 	void FlowAIPathnode::update_debug() {
+		FlowAIManager* manager = FlowAIManager::get_singleton();
 		String _pathnode_name = get_name();
+
+		if (manager && pathnode_mesh_preview && pathnode_name_preview) {
+			bool _debugMode = manager->get_draw_debug();
+			pathnode_mesh_preview->set_visible(_debugMode);
+			pathnode_name_preview->set_visible(_debugMode);
+		}
 
 		if (pathnode_mesh_preview) {
 			Ref<Mesh> mesh = pathnode_mesh_preview->get_mesh();

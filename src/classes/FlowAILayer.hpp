@@ -19,6 +19,7 @@ namespace FlowAI {
 		FlowAIPathnode* get_pathnode(uint32_t _id);
 		std::vector<FlowAIPathnode*> get_pathnode_list();
 		TypedArray<FlowAIPathnode> get_pathnode_list_gd();
+
 		Color get_layer_color() const { return m_layerColor; }
 
 	protected:
@@ -27,6 +28,7 @@ namespace FlowAI {
 	private:
 		Color m_layerColor = Color(1.0f, 1.0f, 1.0f, 1.0f);
 
-		uint32_t get_available_pathnode_id();
+		std::unordered_map<uint32_t, FlowAIPathnode*> get_pathnode_list_dict();
+		uint32_t get_available_pathnode_id(std::unordered_map<uint32_t, FlowAIPathnode*> _data);
 	};
 }

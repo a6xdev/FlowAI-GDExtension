@@ -44,14 +44,21 @@ namespace FlowAI {
 			if (!FlowAIManager::get_singleton()) return;
 
 			set_physics_process(true);
+
 			// Check if is in runtime and the FlowAIManager exists on SceneTree.
 			if (!Engine::get_singleton()->is_editor_hint()) {
 				actor_owner = Object::cast_to<CharacterBody3D>(get_parent());
+
+				// Check if parent is a CharacterBody3D
+				if (!Object::cast_to<CharacterBody3D>(actor_owner)) return;
+
 				astar_macro = FlowAIManager::get_singleton()->get_macro_astar();
 				manager_sector_list = FlowAIManager::get_singleton()->get_sectors_list();
 
+				FlowAILayer* layer_ref = FlowAIManager::get_singleton()->get_layer_by_name(get_layer_name());
+
 				// Get pathnode_list (vector) and organize in the manager_pathnode_list.
-				for (auto pathnode_ptr : FlowAIManager::get_singleton()->get_pathnode_list()) {
+				for (auto pathnode_ptr : layer_ref->get_pathnode_list()) {
 					manager_pathnode_list[pathnode_ptr->get_id()] = pathnode_ptr;
 				}
 			}
@@ -59,6 +66,9 @@ namespace FlowAI {
 
 		case NOTIFICATION_PHYSICS_PROCESS:
 			if (!FlowAIManager::get_singleton()) return;
+
+			// Check if parent is a CharacterBody3D
+			if (!Object::cast_to<CharacterBody3D>(get_parent())) return;
 
 			if (!current_pathnodes_path.is_empty() && actor_owner) {
 				Vector3 true_actor_pos = actor_owner->get_global_position();
@@ -99,16 +109,17 @@ namespace FlowAI {
 		}
 
 		std::vector<FlowAIPathnode*> pathnode_list = layer_ref->get_pathnode_list();
+		UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] Pathnode List Size: ", pathnode_list.size());
 
 		int random_pathnode_index = UtilityFunctions::randi_range(0, (int)layer_ref->get_pathnode_list().size() - 1);
 		FlowAIPathnode* random_pathnode = pathnode_list[random_pathnode_index];
-		path_complete = false;
 
-		if (!random_pathnode) {
-			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] Null Index Pathnode");
+		if (random_pathnode == nullptr) {
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] Null Pathnode");
 			return PATH_NOT_FOUND;
 		}
 
+		path_complete = false;
 		return request_path(random_pathnode->get_global_position(), get_layer_name());
 	}
 
@@ -171,6 +182,7 @@ namespace FlowAI {
 			if (!astar_macro->has_point(start_sector->get_id()) || !astar_macro->has_point(end_sector->get_id())) {
 				UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] Sector not in macro graph: ", start_sector->get_id(), " / ", end_sector->get_id());
 				path_result = PATH_NOT_FOUND;
+				return path_result;
 			}
 
 			// Check if start_sector and end_sector ain't the same sector.

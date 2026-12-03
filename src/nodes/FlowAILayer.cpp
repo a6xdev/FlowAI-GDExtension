@@ -9,8 +9,6 @@
 #include <unordered_set>
 
 namespace FlowAI {
-	std::unordered_map<uint32_t, FlowAIPathnode*> m_layer_pathnodes_database;
-
 	FlowAILayer::FlowAILayer() {}
 	FlowAILayer::~FlowAILayer() {}
 
@@ -25,9 +23,27 @@ namespace FlowAI {
 		ADD_PROPERTY(PropertyInfo(Variant::COLOR, "layer_color"), "set_layer_color", "get_layer_color");
 	}
 
-	void FlowAILayer::_notification(int p_what) {}
+	void FlowAILayer::_notification(int p_what) {
+		switch (p_what) {
+			case NOTIFICATION_PATH_RENAMED: {
+				if (Engine::get_singleton()->is_editor_hint()) {
+					for (auto& child : get_children()) {
+						FlowAIPathnode* pathnode = Object::cast_to<FlowAIPathnode>(child);
+						if (!pathnode) return;
+
+						StringName new_name = get_name() + StringName("_pathnode_" + String::num_int64(pathnode->get_id()));
+						pathnode->set_name(new_name);
+						pathnode->update_debug();
+					}
+				}
+				break;
+			}
+		}
+	}
 
 	void FlowAILayer::create_pathnode(int32_t _prevPathnodeID) {
+		std::unordered_map<uint32_t, FlowAIPathnode*> pathnode_list_dict = get_pathnode_list_dict();
+
 		FlowAIPathnode* new_pathnode = memnew(FlowAIPathnode);
 		Node* scene_root = get_tree() ? get_tree()->get_edited_scene_root() : nullptr;
 
@@ -35,7 +51,7 @@ namespace FlowAI {
 		if (scene_root) new_pathnode->set_owner(scene_root);
 		else new_pathnode->set_owner(this);
 
-		uint32_t unique_id = get_available_pathnode_id();
+		uint32_t unique_id = get_available_pathnode_id(pathnode_list_dict);
 		StringName unique_name = get_name() + StringName("_pathnode_" + String::num_int64(unique_id));
 
 		new_pathnode->set_id(unique_id);
@@ -43,8 +59,8 @@ namespace FlowAI {
 
 		// If prev_pathnode_id == -1, mean that the user is creating a new pathnode based on a selected pathnode.
 		if (_prevPathnodeID != -1) {
-			auto it = m_layer_pathnodes_database.find(_prevPathnodeID);
-			if (it != m_layer_pathnodes_database.end()) {
+			auto it = pathnode_list_dict.find(_prevPathnodeID);
+			if (it != pathnode_list_dict.end()) {
 				FlowAIPathnode* prev_pathnode = Object::cast_to<FlowAIPathnode>(it->second);
 				if (prev_pathnode) {
 					PackedInt32Array prev_node_links_arr = prev_pathnode->get_links_id();
@@ -74,18 +90,16 @@ namespace FlowAI {
 	}
 
 	FlowAIPathnode* FlowAILayer::get_pathnode(uint32_t _id) {
-		return m_layer_pathnodes_database[_id];
+		return get_pathnode_list_dict()[_id];
 	}
 
 	std::vector<FlowAIPathnode*> FlowAILayer::get_pathnode_list() {
 		TypedArray<Node> my_children = get_children();
 		std::vector<FlowAIPathnode*> arr_pathnode_list;
-		m_layer_pathnodes_database.clear();
 
 		for (int i = 0; i < my_children.size(); i++) {
 			FlowAIPathnode* pathnode = Object::cast_to<FlowAIPathnode>(my_children[i]);
 			if (pathnode) {
-				m_layer_pathnodes_database[pathnode->get_id()] = pathnode;
 				arr_pathnode_list.push_back(pathnode);
 			}
 		}
@@ -102,12 +116,23 @@ namespace FlowAI {
 		return result;
 	}
 
-	uint32_t FlowAILayer::get_available_pathnode_id() {
+	std::unordered_map<uint32_t, FlowAIPathnode*> FlowAILayer::get_pathnode_list_dict() {
+		std::unordered_map<uint32_t, FlowAIPathnode*> result;
+		std::vector<FlowAIPathnode*> pathnode_list = get_pathnode_list();
+
+		for (auto& each : pathnode_list) {
+			result[each->get_id()] = each;
+		}
+		return result;
+	}
+
+
+	uint32_t FlowAILayer::get_available_pathnode_id(std::unordered_map<uint32_t, FlowAIPathnode*> _data) {
 		std::vector<FlowAIPathnode*> arr_pathnodes_list = get_pathnode_list();
 		uint32_t counter_id = 0;
 
 		while (true) {
-			if (m_layer_pathnodes_database.find(counter_id) != m_layer_pathnodes_database.end()) {
+			if (_data.find(counter_id) != _data.end()) {
 				counter_id++;
 				continue;
 			}
