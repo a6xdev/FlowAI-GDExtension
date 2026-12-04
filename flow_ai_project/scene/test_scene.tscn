@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bfohm4cyn2nnj" path="res://assets/textures/texture_08.png" id="1_okf0i"]
 [ext_resource type="Script" uid="uid://c422wob228hdr" path="res://scripts/core/fly_camera.gd" id="1_pa2i8"]
-[ext_resource type="PackedScene" uid="uid://cindd01yuqmwl" path="res://scene/prefabs/actor_npc.tscn" id="2_b0kse"]
+[ext_resource type="Script" uid="uid://bxvh4dwsna16r" path="res://scripts/gameplay/npc_generator.gd" id="3_w1wvs"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s1lmg"]
 albedo_texture = ExtResource("1_okf0i")
@@ -23,7 +23,7 @@ sky = SubResource("Sky_fqlbv")
 [node name="actor" type="Node" parent="." unique_id=1367747560]
 
 [node name="FlyCamera" type="Camera3D" parent="actor" unique_id=2047288686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1625175, 10.053596)
+transform = Transform3D(0.92033625, -0.35275316, 0.1689568, 1.564328e-08, 0.43197313, 0.9018865, -0.3911281, -0.83003885, 0.39756054, 12.872463, 26.764158, 13.110973)
 script = ExtResource("1_pa2i8")
 active = true
 
@@ -36,8 +36,9 @@ offset_right = 50.0
 offset_bottom = 32.0
 text = "FPS: "
 
-[node name="actor_npc" parent="actor" unique_id=1067800568 instance=ExtResource("2_b0kse")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2231656, 0.5712745, 2.1511168)
+[node name="NpcGenerator" type="Node" parent="actor" unique_id=118446134]
+script = ExtResource("3_w1wvs")
+count = 256
 
 [node name="map" type="Node" parent="." unique_id=1432236408]
 
@@ -47,67 +48,51 @@ use_collision = true
 size = Vector3(200, 1, 200)
 material = SubResource("StandardMaterial3D_s1lmg")
 
-[node name="FlowAIManager" type="FlowAIManager" parent="map" unique_id=2125560101]
+[node name="FlowAIManager" type="FlowAIManager" parent="map" unique_id=1154705707]
 draw_debug = true
 
-[node name="TestLayer" type="FlowAILayer" parent="map/FlowAIManager" unique_id=2100577712]
+[node name="FlowAILayer" type="FlowAILayer" parent="map/FlowAIManager" unique_id=1245626325]
+layer_color = Color(1, 0.06815642, 0.06815642, 1)
 
-[node name="TestLayer_pathnode_0" type="FlowAIPathnode" parent="map/FlowAIManager/TestLayer" unique_id=962971511]
+[node name="FlowAILayer_pathnode_0" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1204913201]
 links = PackedInt32Array(1)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.01992, 0, 1.3043795)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.772255, 0, 3.5269575)
 
-[node name="TestLayer_pathnode_1" type="FlowAIPathnode" parent="map/FlowAIManager/TestLayer" unique_id=1835359094]
+[node name="FlowAILayer_pathnode_1" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1515965793]
 id = 1
 prev_pathnode_id = 0
 links = PackedInt32Array(2)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.794182, 0, 3.2000072)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.75619, 3.8146973e-06, 35.63964)
 
-[node name="TestLayer_pathnode_2" type="FlowAIPathnode" parent="map/FlowAIManager/TestLayer" unique_id=100231778]
+[node name="FlowAILayer_pathnode_2" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1106854862]
 id = 2
 prev_pathnode_id = 1
 links = PackedInt32Array(3)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.794182, 0, 10.397144)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.27379, 0, 35.439045)
 
-[node name="TestLayer_pathnode_3" type="FlowAIPathnode" parent="map/FlowAIManager/TestLayer" unique_id=196158899]
+[node name="FlowAILayer_pathnode_3" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=443274871]
 id = 3
 prev_pathnode_id = 2
 links = PackedInt32Array(4)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.078722, 0, 10.397144)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.04973, -3.8146973e-06, -0.14233017)
 
-[node name="TestLayer_pathnode_4" type="FlowAIPathnode" parent="map/FlowAIManager/TestLayer" unique_id=881258514]
+[node name="FlowAILayer_pathnode_4" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=576369915]
 id = 4
 prev_pathnode_id = 3
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.078722, 0, -15.044779)
+links = PackedInt32Array(5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.1011, 0, -40.207043)
 
-[node name="OtherLayer" type="FlowAILayer" parent="map/FlowAIManager" unique_id=2076675498]
-layer_color = Color(1, 0, 0, 1)
+[node name="FlowAILayer_pathnode_5" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1243398198]
+id = 5
+prev_pathnode_id = 4
+links = PackedInt32Array(6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4742355, 0, -49.234673)
 
-[node name="OtherLayer_pathnode_0" type="FlowAIPathnode" parent="map/FlowAIManager/OtherLayer" unique_id=1300034454]
-links = PackedInt32Array(1)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4521666, 0, -3.6576889)
-
-[node name="OtherLayer_pathnode_1" type="FlowAIPathnode" parent="map/FlowAIManager/OtherLayer" unique_id=1895299878]
-id = 1
-prev_pathnode_id = 0
-links = PackedInt32Array(2)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4521666, 0, -15.183019)
-
-[node name="OtherLayer_pathnode_2" type="FlowAIPathnode" parent="map/FlowAIManager/OtherLayer" unique_id=730285166]
-id = 2
-prev_pathnode_id = 1
-links = PackedInt32Array(3)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15292788, 0, -23.77399)
-
-[node name="OtherLayer_pathnode_3" type="FlowAIPathnode" parent="map/FlowAIManager/OtherLayer" unique_id=814019100]
-id = 3
-prev_pathnode_id = 2
-links = PackedInt32Array(4)
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8277154, 0, -23.77399)
-
-[node name="OtherLayer_pathnode_4" type="FlowAIPathnode" parent="map/FlowAIManager/OtherLayer" unique_id=115476704]
-id = 4
-prev_pathnode_id = 3
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8277154, 0, -40.170246)
+[node name="FlowAILayer_pathnode_6" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1144077873]
+id = 6
+prev_pathnode_id = 5
+links = PackedInt32Array(0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.114376, 0, -21.85863)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=743175712]
 transform = Transform3D(1, 0, 0, 0, 0.6493533, 0.76048684, 0, -0.76048684, 0.6493533, 0, 0, 0)

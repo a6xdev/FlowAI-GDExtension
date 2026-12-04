@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name ActorNPC
 
 @onready var agent: FlowAIAgent3D = $FlowAIAgent3D
 @onready var npc_name: Label3D = $npc_name
@@ -9,6 +10,7 @@ func _ready() -> void:
 	npc_name.text = name
 	if active:
 		agent.set_random_path()
+		
 
 func _physics_process(delta: float) -> void:
 	if active:

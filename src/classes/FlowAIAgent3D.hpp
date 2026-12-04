@@ -22,7 +22,7 @@ namespace FlowAI {
 
 		bool is_path_complete() const { return path_complete; }
 
-		FlowAIPathResult set_target_pathnode(FlowAIPathnode* target_pathnode, String layer_mask);
+		FlowAIPathResult set_target_pathnode(Vector3 _pos);
 		FlowAIPathResult set_random_path();
 		void set_path_desired_distance(float _value) { m_path_desired_distance = _value; }
 		void set_layer_name(String _layer) { m_layer_name = _layer; }

@@ -19,7 +19,7 @@ namespace FlowAI {
 
 		ClassDB::bind_method(D_METHOD("is_path_complete"), &FlowAIAgent3D::is_path_complete);
 
-		ClassDB::bind_method(D_METHOD("set_target_pathnode", "_target_pathnode", "_layer_name"), &FlowAIAgent3D::set_target_pathnode);
+		ClassDB::bind_method(D_METHOD("set_target_pathnode", "_pos"), &FlowAIAgent3D::set_target_pathnode);
 		ClassDB::bind_method(D_METHOD("set_random_path"), &FlowAIAgent3D::set_random_path);
 
 		ClassDB::bind_method(D_METHOD("set_path_desired_distance", "_value"), &FlowAIAgent3D::set_path_desired_distance);
@@ -85,14 +85,11 @@ namespace FlowAI {
 	// PUBLIC CALLS
 	/////////////////////////////////////////////////////////////////////////////
 
-	FlowAIPathResult FlowAIAgent3D::set_target_pathnode(FlowAIPathnode* target_pathnode, String _layer_name) {
+	FlowAIPathResult FlowAIAgent3D::set_target_pathnode(Vector3 _pos) {
 		if (!FlowAIManager::get_singleton()) return PATH_NOT_FOUND;
 
 		path_complete = false;
-		if (target_pathnode) {
-			return request_path(target_pathnode->get_global_position(), get_layer_name());
-		}
-		return PATH_NOT_FOUND;
+		return request_path(_pos, get_layer_name());
 	}
 
 	FlowAIPathResult FlowAIAgent3D::set_random_path() {
@@ -109,7 +106,10 @@ namespace FlowAI {
 		}
 
 		std::vector<FlowAIPathnode*> pathnode_list = layer_ref->get_pathnode_list();
-		UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] Pathnode List Size: ", pathnode_list.size());
+
+		if (FlowAIManager::get_singleton() && FlowAIManager::get_singleton()->get_draw_debug()) {
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::set_random_path] Pathnode List Size: ", pathnode_list.size());
+		}
 
 		int random_pathnode_index = UtilityFunctions::randi_range(0, (int)layer_ref->get_pathnode_list().size() - 1);
 		FlowAIPathnode* random_pathnode = pathnode_list[random_pathnode_index];
@@ -202,10 +202,12 @@ namespace FlowAI {
 
 		path_result = generate_pathnode_path(_pos, start_sector, end_sector, _layer_name);
 
-		UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] Start Sector: ", start_sector->get_id());
-		UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] End Sector: ", end_sector->get_id());
-		UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] current_sectors_path.size(): ", current_sectors_path.size());
-		UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] current_pathnodes_path.size(): ", current_pathnodes_path.size());
+		if (FlowAIManager::get_singleton() && FlowAIManager::get_singleton()->get_draw_debug()) {
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] Start Sector: ", start_sector->get_id());
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] End Sector: ", end_sector->get_id());
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] current_sectors_path.size(): ", current_sectors_path.size());
+			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::request_path] current_pathnodes_path.size(): ", current_pathnodes_path.size());
+		}
 
 		return path_result;
 	}
@@ -299,8 +301,10 @@ namespace FlowAI {
 		FlowAIPathnode* start_pathnode = get_pathnode_closest_to_pos_in_corridor(actor_owner->get_global_position(), astar_micro, manager_pathnode_list);
 		FlowAIPathnode* end_pathnode = get_pathnode_closest_to_pos_in_corridor(_pos, astar_micro, manager_pathnode_list);
 
-		if (start_pathnode) UtilityFunctions::print("[FlowAI::FlowAIAgent3D::try_build_micro_path] Start Pathnode: ", start_pathnode->get_name());
-		if (end_pathnode) UtilityFunctions::print("[FlowAI::FlowAIAgent3D::try_build_micro_path] End Pathnode: ", end_pathnode->get_name());
+		if (FlowAIManager::get_singleton() && FlowAIManager::get_singleton()->get_draw_debug()) {
+			if (start_pathnode) UtilityFunctions::print("[FlowAI::FlowAIAgent3D::try_build_micro_path] Start Pathnode: ", start_pathnode->get_name());
+			if (end_pathnode) UtilityFunctions::print("[FlowAI::FlowAIAgent3D::try_build_micro_path] End Pathnode: ", end_pathnode->get_name());
+		}
 
 		if (!astar_micro->has_point(start_pathnode->get_id()) || !astar_micro->has_point(end_pathnode->get_id())) {
 			UtilityFunctions::print("[FlowAI::FlowAIAgent3D::try_build_micro_path] Start or end pathnode outside corridor — micro graph incomplete");
@@ -336,7 +340,10 @@ namespace FlowAI {
 			path_complete = true;
 			current_pathnodes_path.clear();
 			current_path_index = 0;
-			UtilityFunctions::print("[FlowAIAgent3D::FlowAIAgent3D::set_next_path_index] Path completed.");
+
+			if (FlowAIManager::get_singleton() && FlowAIManager::get_singleton()->get_draw_debug()) {
+				UtilityFunctions::print("[FlowAIAgent3D::FlowAIAgent3D::set_next_path_index] Path completed.");
+			}
 		}
 	}
 
