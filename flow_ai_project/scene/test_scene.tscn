@@ -61,7 +61,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.772255, 0, 3.5269575)
 [node name="FlowAILayer_pathnode_1" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1515965793]
 id = 1
 prev_pathnode_id = 0
-links = PackedInt32Array(2)
+links = PackedInt32Array(2, 7, 8)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.75619, 3.8146973e-06, 35.63964)
 
 [node name="FlowAILayer_pathnode_2" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1106854862]
@@ -93,6 +93,16 @@ id = 6
 prev_pathnode_id = 5
 links = PackedInt32Array(0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.114376, 0, -21.85863)
+
+[node name="FlowAILayer_pathnode_7" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=1888304898]
+id = 7
+prev_pathnode_id = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38.75619, 3.8146973e-06, 53.521103)
+
+[node name="FlowAILayer_pathnode_8" type="FlowAIPathnode" parent="map/FlowAIManager/FlowAILayer" unique_id=220456818]
+id = 8
+prev_pathnode_id = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.853783, 3.8146973e-06, 35.63964)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=743175712]
 transform = Transform3D(1, 0, 0, 0, 0.6493533, 0.76048684, 0, -0.76048684, 0.6493533, 0, 0, 0)
